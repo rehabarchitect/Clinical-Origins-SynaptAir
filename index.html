@@ -1,0 +1,1669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clinical Origins of SynaptAir</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --cyan: #00d4ff;
+    --cyan-dim: rgba(0,212,255,0.12);
+    --cyan-glow: rgba(0,212,255,0.4);
+    --blue-deep: #0a1628;
+    --blue-mid: #0d2040;
+    --blue-dark: #050e1a;
+    --text-primary: #e8f4f8;
+    --text-secondary: rgba(200,230,240,0.65);
+    --text-muted: rgba(150,190,210,0.45);
+    --glass: rgba(10,30,60,0.55);
+    --glass-border: rgba(0,212,255,0.15);
+    --glass-hover: rgba(0,212,255,0.08);
+    --serif: 'Cormorant Garamond', Georgia, serif;
+    --sans: 'Syne', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+  html {
+    scroll-behavior: smooth;
+    font-size: 16px;
+  }
+
+  body {
+    background: var(--blue-dark);
+    color: var(--text-primary);
+    font-family: var(--sans);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    position: fixed;
+    width: 8px; height: 8px;
+    background: var(--cyan);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.1s ease;
+    mix-blend-mode: screen;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1px solid rgba(0,212,255,0.5);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transition: all 0.15s ease;
+    transform: translate(-50%,-50%);
+  }
+
+  /* AMBIENT CANVAS */
+  #ambient-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 1.5rem 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    backdrop-filter: blur(20px);
+    background: rgba(5,14,26,0.7);
+    border-bottom: 1px solid rgba(0,212,255,0.06);
+  }
+
+  .nav-logo {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    color: var(--cyan);
+    text-transform: uppercase;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    color: var(--text-secondary);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+
+  .nav-links a:hover { color: var(--cyan); }
+
+  /* SECTIONS */
+  section {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ==========================================
+     HERO
+  ========================================== */
+  #hero {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-breath-rings {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .breath-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(0,212,255,0.08);
+    animation: breathe-ring 6s ease-in-out infinite;
+  }
+
+  .breath-ring:nth-child(1) { width: 300px; height: 300px; animation-delay: 0s; }
+  .breath-ring:nth-child(2) { width: 500px; height: 500px; animation-delay: 1s; }
+  .breath-ring:nth-child(3) { width: 700px; height: 700px; animation-delay: 2s; }
+  .breath-ring:nth-child(4) { width: 900px; height: 900px; animation-delay: 3s; }
+  .breath-ring:nth-child(5) { width: 1100px; height: 1100px; animation-delay: 4s; }
+
+  @keyframes breathe-ring {
+    0%, 100% { transform: scale(0.97); opacity: 0.3; }
+    50% { transform: scale(1.03); opacity: 0.7; }
+  }
+
+  .hero-eyebrow {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fade-up 1s ease 0.5s forwards;
+  }
+
+  .hero-title {
+    font-family: var(--serif);
+    font-size: clamp(2.8rem, 7vw, 6rem);
+    font-weight: 300;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fade-up 1s ease 0.8s forwards;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--cyan);
+  }
+
+  .hero-sub {
+    font-family: var(--serif);
+    font-size: clamp(1rem, 2vw, 1.3rem);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--text-secondary);
+    max-width: 600px;
+    line-height: 1.7;
+    margin-bottom: 3rem;
+    opacity: 0;
+    animation: fade-up 1s ease 1.1s forwards;
+  }
+
+  .hero-meta {
+    display: flex;
+    gap: 3rem;
+    opacity: 0;
+    animation: fade-up 1s ease 1.4s forwards;
+  }
+
+  .hero-meta-item {
+    text-align: center;
+  }
+
+  .hero-meta-item .val {
+    font-family: var(--mono);
+    font-size: 1.4rem;
+    color: var(--cyan);
+    display: block;
+  }
+
+  .hero-meta-item .lbl {
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  .scroll-indicator {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    opacity: 0;
+    animation: fade-in 1s ease 2s forwards;
+  }
+
+  .scroll-indicator span {
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 50px;
+    background: linear-gradient(to bottom, var(--cyan), transparent);
+    animation: scroll-pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes scroll-pulse {
+    0%, 100% { transform: scaleY(1); opacity: 0.6; }
+    50% { transform: scaleY(0.7); opacity: 1; }
+  }
+
+  /* ==========================================
+     SHARED COMPONENTS
+  ========================================== */
+  .section-eyebrow {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .section-title {
+    font-family: var(--serif);
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 300;
+    line-height: 1.2;
+    margin-bottom: 1.5rem;
+  }
+
+  .section-body {
+    font-family: var(--serif);
+    font-size: 1.1rem;
+    font-weight: 300;
+    line-height: 1.85;
+    color: var(--text-secondary);
+  }
+
+  .glass-card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 2rem;
+    backdrop-filter: blur(20px);
+    transition: all 0.4s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .glass-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+    opacity: 0.4;
+  }
+
+  .glass-card:hover {
+    border-color: rgba(0,212,255,0.35);
+    background: rgba(0,40,80,0.6);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 60px rgba(0,212,255,0.1);
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  .section-pad {
+    padding: 8rem 0;
+  }
+
+  /* FADE ANIMATIONS */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.8s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @keyframes fade-up {
+    to { opacity: 1; transform: translateY(0); }
+    from { opacity: 0; transform: translateY(20px); }
+  }
+
+  @keyframes fade-in {
+    to { opacity: 1; }
+    from { opacity: 0; }
+  }
+
+  /* ==========================================
+     SECTION 2: CLINICAL PROBLEM
+  ========================================== */
+  #problem {
+    background: linear-gradient(180deg, var(--blue-dark) 0%, var(--blue-mid) 100%);
+  }
+
+  .problem-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-top: 4rem;
+  }
+
+  .problem-card {
+    padding: 2rem;
+  }
+
+  .problem-icon {
+    width: 48px; height: 48px;
+    border: 1px solid rgba(0,212,255,0.3);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+    font-size: 1.4rem;
+    background: rgba(0,212,255,0.05);
+  }
+
+  .problem-card h3 {
+    font-family: var(--sans);
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: var(--text-primary);
+    margin-bottom: 0.75rem;
+  }
+
+  .problem-card p {
+    font-family: var(--serif);
+    font-size: 1rem;
+    font-weight: 300;
+    line-height: 1.8;
+    color: var(--text-secondary);
+  }
+
+  .waveform-container {
+    position: relative;
+    height: 120px;
+    margin: 4rem 0;
+    overflow: hidden;
+  }
+
+  .waveform-svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* ==========================================
+     SECTION 3: TIMELINE
+  ========================================== */
+  #timeline {
+    background: var(--blue-dark);
+  }
+
+  .timeline-track {
+    position: relative;
+    padding: 3rem 0;
+    margin-top: 4rem;
+  }
+
+  .timeline-line {
+    position: absolute;
+    left: 50%;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, var(--cyan), transparent);
+    transform: translateX(-50%);
+    opacity: 0.3;
+  }
+
+  .timeline-item {
+    display: grid;
+    grid-template-columns: 1fr 80px 1fr;
+    gap: 0;
+    margin-bottom: 4rem;
+    align-items: center;
+  }
+
+  .timeline-item:nth-child(even) .timeline-content { grid-column: 3; }
+  .timeline-item:nth-child(even) .timeline-dot { grid-column: 2; }
+  .timeline-item:nth-child(even) .timeline-spacer { grid-column: 1; grid-row: 1; }
+
+  .timeline-content {
+    padding: 2rem;
+  }
+
+  .timeline-content.right {
+    grid-column: 1;
+    text-align: right;
+  }
+
+  .timeline-dot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    grid-column: 2;
+  }
+
+  .dot-outer {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    border: 1px solid rgba(0,212,255,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,212,255,0.05);
+    position: relative;
+  }
+
+  .dot-outer::before {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    border: 1px solid rgba(0,212,255,0.12);
+  }
+
+  .dot-inner {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 15px var(--cyan-glow);
+  }
+
+  .timeline-stage {
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+
+  .timeline-content h3 {
+    font-family: var(--serif);
+    font-size: 1.3rem;
+    font-weight: 400;
+    margin-bottom: 0.75rem;
+  }
+
+  .timeline-content p {
+    font-family: var(--serif);
+    font-size: 0.95rem;
+    font-weight: 300;
+    line-height: 1.8;
+    color: var(--text-secondary);
+  }
+
+  /* ==========================================
+     SECTION 4: PILOT STUDY
+  ========================================== */
+  #pilot {
+    background: linear-gradient(180deg, var(--blue-dark) 0%, var(--blue-mid) 50%, var(--blue-dark) 100%);
+  }
+
+  .pilot-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 1rem;
+    border: 1px solid rgba(0,212,255,0.25);
+    border-radius: 100px;
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 3rem;
+    background: rgba(0,212,255,0.04);
+  }
+
+  .pilot-label::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--cyan);
+    animation: pulse-dot 2s infinite;
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+    margin: 3rem 0;
+  }
+
+  .stat-card {
+    text-align: center;
+    padding: 2rem 1rem;
+  }
+
+  .stat-number {
+    font-family: var(--serif);
+    font-size: 3rem;
+    font-weight: 300;
+    color: var(--cyan);
+    line-height: 1;
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+
+  .stat-label {
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    line-height: 1.5;
+  }
+
+  .chart-wrapper {
+    margin: 3rem 0;
+    padding: 2.5rem;
+    position: relative;
+  }
+
+  .chart-title {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+  }
+
+  .bar-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 2rem;
+    height: 160px;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid rgba(0,212,255,0.1);
+  }
+
+  .bar-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1;
+  }
+
+  .bar-container {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-end;
+    height: 120px;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .bar {
+    width: 40%;
+    border-radius: 4px 4px 0 0;
+    position: relative;
+    transition: all 1s ease;
+  }
+
+  .bar.intervention {
+    background: linear-gradient(180deg, var(--cyan) 0%, rgba(0,212,255,0.3) 100%);
+    box-shadow: 0 0 20px rgba(0,212,255,0.2);
+  }
+
+  .bar.control {
+    background: linear-gradient(180deg, rgba(100,150,200,0.5) 0%, rgba(100,150,200,0.1) 100%);
+  }
+
+  .bar-val {
+    position: absolute;
+    top: -1.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+
+  .bar-group-label {
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    color: var(--text-muted);
+    text-align: center;
+    letter-spacing: 0.1em;
+  }
+
+  .chart-legend {
+    display: flex;
+    gap: 2rem;
+    margin-top: 1rem;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+  }
+
+  .legend-dot {
+    width: 8px; height: 8px;
+    border-radius: 2px;
+  }
+
+  /* ==========================================
+     SECTION 5: PHILOSOPHY
+  ========================================== */
+  #philosophy {
+    background: var(--blue-dark);
+  }
+
+  .philosophy-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-top: 4rem;
+  }
+
+  .philosophy-card {
+    padding: 2.5rem 2rem;
+    text-align: center;
+  }
+
+  .philosophy-glyph {
+    font-size: 2rem;
+    margin-bottom: 1.5rem;
+    display: block;
+    filter: grayscale(0.5);
+  }
+
+  .philosophy-card h3 {
+    font-family: var(--serif);
+    font-size: 1.2rem;
+    font-weight: 400;
+    margin-bottom: 1rem;
+  }
+
+  .philosophy-card p {
+    font-family: var(--serif);
+    font-size: 0.95rem;
+    font-weight: 300;
+    line-height: 1.8;
+    color: var(--text-secondary);
+  }
+
+  /* ==========================================
+     SECTION 6: COLLABORATION
+  ========================================== */
+  #collaboration {
+    background: linear-gradient(180deg, var(--blue-dark) 0%, var(--blue-mid) 100%);
+    overflow: hidden;
+  }
+
+  .collab-network {
+    position: relative;
+    height: 400px;
+    margin: 4rem 0;
+  }
+
+  .collab-node {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .node-circle {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    backdrop-filter: blur(10px);
+    transition: all 0.4s ease;
+    animation: node-pulse 4s ease-in-out infinite;
+  }
+
+  .node-circle:hover {
+    border-color: var(--cyan);
+    box-shadow: 0 0 30px rgba(0,212,255,0.2);
+    transform: scale(1.1);
+  }
+
+  .node-label {
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    text-align: center;
+    max-width: 90px;
+  }
+
+  @keyframes node-pulse {
+    0%, 100% { box-shadow: 0 0 0 rgba(0,212,255,0); }
+    50% { box-shadow: 0 0 20px rgba(0,212,255,0.12); }
+  }
+
+  .collab-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  /* ==========================================
+     SECTION 7: ECOSYSTEM TRANSITION
+  ========================================== */
+  #ecosystem {
+    background: var(--blue-dark);
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .keyword-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: center;
+    margin: 4rem 0;
+  }
+
+  .keyword {
+    padding: 0.5rem 1.2rem;
+    border: 1px solid rgba(0,212,255,0.15);
+    border-radius: 100px;
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    transition: all 0.4s ease;
+    cursor: default;
+  }
+
+  .keyword:hover {
+    border-color: var(--cyan);
+    color: var(--cyan);
+    background: rgba(0,212,255,0.05);
+    transform: scale(1.05);
+  }
+
+  .transform-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+    margin: 4rem 0;
+  }
+
+  .transform-pill {
+    padding: 1rem 2rem;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 100px;
+    font-family: var(--serif);
+    font-size: 1rem;
+    font-style: italic;
+    font-weight: 300;
+    backdrop-filter: blur(20px);
+  }
+
+  .transform-divider {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--cyan);
+    font-family: var(--mono);
+    font-size: 0.7rem;
+  }
+
+  .arrow-line {
+    width: 60px;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(0,212,255,0.3), var(--cyan));
+  }
+
+  /* ==========================================
+     SECTION 8: FINAL
+  ========================================== */
+  #final {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 6rem 2rem;
+    background: radial-gradient(ellipse at center, rgba(0,40,80,0.8) 0%, var(--blue-dark) 70%);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .final-statement {
+    font-family: var(--serif);
+    font-size: clamp(1.8rem, 5vw, 4rem);
+    font-weight: 300;
+    line-height: 1.3;
+    max-width: 900px;
+    margin-bottom: 4rem;
+  }
+
+  .final-statement em {
+    font-style: italic;
+    color: var(--cyan);
+  }
+
+  .cta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.2rem 3rem;
+    border: 1px solid rgba(0,212,255,0.5);
+    border-radius: 100px;
+    background: rgba(0,212,255,0.05);
+    color: var(--text-primary);
+    text-decoration: none;
+    font-family: var(--sans);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    backdrop-filter: blur(10px);
+    transition: all 0.4s ease;
+    cursor: none;
+  }
+
+  .cta-btn:hover {
+    background: rgba(0,212,255,0.12);
+    border-color: var(--cyan);
+    box-shadow: 0 0 40px rgba(0,212,255,0.2), inset 0 0 40px rgba(0,212,255,0.05);
+    transform: translateY(-2px);
+    color: var(--cyan);
+  }
+
+  .cta-btn svg {
+    transition: transform 0.3s ease;
+  }
+
+  .cta-btn:hover svg {
+    transform: translateX(4px);
+  }
+
+  .breathing-orb {
+    position: absolute;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(0,212,255,0.04) 0%, transparent 70%);
+    animation: orb-breathe 6s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes orb-breathe {
+    0%, 100% { transform: scale(0.9); opacity: 0.5; }
+    50% { transform: scale(1.1); opacity: 1; }
+  }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0,212,255,0.2), transparent);
+    margin: 0;
+  }
+
+  /* FOOTER */
+  footer {
+    padding: 3rem;
+    text-align: center;
+    background: var(--blue-dark);
+    border-top: 1px solid rgba(0,212,255,0.06);
+  }
+
+  footer p {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  footer a {
+    color: var(--cyan);
+    text-decoration: none;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .problem-grid { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .philosophy-grid { grid-template-columns: 1fr; }
+    .timeline-item { grid-template-columns: 1fr; }
+    .timeline-line { left: 1rem; }
+    .timeline-dot { display: none; }
+    .timeline-item:nth-child(even) .timeline-content { grid-column: 1; }
+    .transform-arrow { flex-direction: column; }
+    .hero-meta { gap: 1.5rem; }
+    .collab-network { height: 300px; }
+    body { cursor: auto; }
+    .cursor, .cursor-ring { display: none; }
+  }
+
+  /* GLOW LINES */
+  .glow-line {
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, var(--cyan) 50%, transparent 100%);
+    opacity: 0.15;
+    width: 100%;
+  }
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<!-- AMBIENT CANVAS -->
+<canvas id="ambient-canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">SynaptAir · Clinical Origins</div>
+  <ul class="nav-links">
+    <li><a href="#problem">Problem</a></li>
+    <li><a href="#timeline">Journey</a></li>
+    <li><a href="#pilot">Evidence</a></li>
+    <li><a href="#philosophy">Vision</a></li>
+    <li><a href="https://rehabarchitect.github.io/SynaptAir-/" target="_blank">Enter SynaptAir</a></li>
+  </ul>
+</nav>
+
+<!-- ==========================================
+     HERO
+========================================== -->
+<section id="hero">
+  <div class="hero-breath-rings">
+    <div class="breath-ring"></div>
+    <div class="breath-ring"></div>
+    <div class="breath-ring"></div>
+    <div class="breath-ring"></div>
+    <div class="breath-ring"></div>
+  </div>
+
+  <div class="hero-eyebrow">A Clinical Innovation Archive · HACC 2022 → Beyond</div>
+
+  <h1 class="hero-title">
+    Clinical Origins<br>of <em>SynaptAir</em>
+  </h1>
+
+  <p class="hero-sub">
+    From bedside rehabilitation challenges<br>to a future rehabilitation ecosystem.
+  </p>
+
+  <div class="hero-meta">
+    <div class="hero-meta-item">
+      <span class="val">2019</span>
+      <span class="lbl">Clinical<br>Observation</span>
+    </div>
+    <div class="hero-meta-item">
+      <span class="val">2022</span>
+      <span class="lbl">Prototype<br>HACC</span>
+    </div>
+    <div class="hero-meta-item">
+      <span class="val">100K ฿</span>
+      <span class="lbl">TED Fund<br>Grant</span>
+    </div>
+    <div class="hero-meta-item">
+      <span class="val">p=.004</span>
+      <span class="lbl">Pilot Study<br>Result</span>
+    </div>
+  </div>
+
+  <div class="scroll-indicator">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ==========================================
+     SECTION 2: CLINICAL PROBLEM
+========================================== -->
+<section id="problem" class="section-pad">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-eyebrow">01 · The Clinical Imperative</div>
+      <h2 class="section-title">A Problem Witnessed<br>at the Bedside</h2>
+      <p class="section-body" style="max-width:650px;">
+        In ICU and post-surgical wards, respiratory rehabilitation carried silent inefficiencies. 
+        Patients dependent on mechanical ventilation required skilled physiotherapist presence 
+        for every breathing training session — yet recovery demanded continuity that no single 
+        clinician schedule could sustain.
+      </p>
+    </div>
+
+    <!-- Animated waveform -->
+    <div class="waveform-container reveal">
+      <svg class="waveform-svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
+        <path id="wave-path" d="" fill="none" stroke="rgba(0,212,255,0.3)" stroke-width="1.5"/>
+        <path id="wave-path-2" d="" fill="none" stroke="rgba(0,212,255,0.1)" stroke-width="1"/>
+      </svg>
+    </div>
+
+    <div class="problem-grid">
+      <div class="glass-card problem-card reveal">
+        <div class="problem-icon">🫁</div>
+        <h3>Ventilator Dependency Cycle</h3>
+        <p>Patients requiring ventilator weaning had no mechanism for independent breathing practice. Every session required physiotherapist presence, creating bottlenecks in rehabilitation frequency and patient autonomy.</p>
+      </div>
+      <div class="glass-card problem-card reveal" style="transition-delay:0.1s">
+        <div class="problem-icon">📡</div>
+        <h3>Absence of Real-Time Feedback</h3>
+        <p>Without immediate biofeedback, patients could not self-correct breathing depth or pattern. The subjective nature of "correct breathing" left patients uncertain and clinicians unable to verify home practice.</p>
+      </div>
+      <div class="glass-card problem-card reveal" style="transition-delay:0.2s">
+        <div class="problem-icon">⚠️</div>
+        <h3>Conventional Device Limitations</h3>
+        <p>Spirometer-type incentive devices required disconnection from ventilator circuits, introducing infection risk and hemodynamic disturbance — especially critical during the COVID-19 era of contact reduction.</p>
+      </div>
+      <div class="glass-card problem-card reveal" style="transition-delay:0.3s">
+        <div class="problem-icon">🔄</div>
+        <h3>Rehabilitation Workflow Gaps</h3>
+        <p>The existing system failed the equation: <em>recovery speed = training frequency × technique quality.</em> Neither variable could be optimized without solving patient-independent, feedback-rich breathing practice.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="glow-line"></div>
+
+<!-- ==========================================
+     SECTION 3: TIMELINE
+========================================== -->
+<section id="timeline" class="section-pad">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-eyebrow">02 · Development Journey</div>
+      <h2 class="section-title">The Prototype<br>Evolution</h2>
+      <p class="section-body" style="max-width:600px;">
+        Six distinct stages of iterative clinical innovation — from a ward-side observation 
+        to a multi-institutional engineering collaboration.
+      </p>
+    </div>
+
+    <div class="timeline-track">
+      <div class="timeline-line"></div>
+
+      <!-- Stage 1 -->
+      <div class="timeline-item reveal">
+        <div class="glass-card timeline-content right">
+          <div class="timeline-stage">Stage 01</div>
+          <h3>Clinical Observation</h3>
+          <p>Physiotherapists at SUT Hospital's Rehabilitation Medicine Department identified recurring patterns: patients on ventilators waiting passively between therapy sessions, unable to practice independently, unsure if their breathing efforts were therapeutically effective.</p>
+        </div>
+        <div class="timeline-dot">
+          <div class="dot-outer"><div class="dot-inner"></div></div>
+        </div>
+        <div></div>
+      </div>
+
+      <!-- Stage 2 -->
+      <div class="timeline-item reveal">
+        <div></div>
+        <div class="timeline-dot">
+          <div class="dot-outer"><div class="dot-inner"></div></div>
+        </div>
+        <div class="glass-card timeline-content">
+          <div class="timeline-stage">Stage 02</div>
+          <h3>Conceptual Ideation</h3>
+          <p>The clinical team formulated a core design principle: a wearable thoracic feedback device that required no ventilator disconnection, could be worn independently, and would provide real-time visual feedback on breathing depth and pattern quality.</p>
+        </div>
+      </div>
+
+      <!-- Stage 3 -->
+      <div class="timeline-item reveal">
+        <div class="glass-card timeline-content right">
+          <div class="timeline-stage">Stage 03</div>
+          <h3>First Prototype — Breathe Belt</h3>
+          <p>An elastic thoracic band with integrated digital display, pressure sensor, biofeedback LED array, and adjustable spring resistance. Built within a ฿4,500 materials budget. The device measured chest expansion volume, displayed real-time feedback, and added progressive resistance training for respiratory muscle strengthening.</p>
+        </div>
+        <div class="timeline-dot">
+          <div class="dot-outer"><div class="dot-inner"></div></div>
+        </div>
+        <div></div>
+      </div>
+
+      <!-- Stage 4 -->
+      <div class="timeline-item reveal">
+        <div></div>
+        <div class="timeline-dot">
+          <div class="dot-outer"><div class="dot-inner"></div></div>
+        </div>
+        <div class="glass-card timeline-content">
+          <div class="timeline-stage">Stage 04</div>
+          <h3>Safety & Usability Testing</h3>
+          <p>Initial validation in healthy volunteers confirmed device stability and hemodynamic safety. Sensor calibration, spring resistance calibration, and display accuracy were evaluated before clinical progression. Iterative hardware refinements addressed early fragility and sensor variability.</p>
+        </div>
+      </div>
+
+      <!-- Stage 5 -->
+      <div class="timeline-item reveal">
+        <div class="glass-card timeline-content right">
+          <div class="timeline-stage">Stage 05</div>
+          <h3>Pilot Clinical Implementation</h3>
+          <p>A pre-post pilot study in post-abdominal surgery patients — a population with known respiratory complication risk and less critical ventilator dependency — provided the first clinical efficacy signal. Statistically significant improvements in thoracic expansion and breathing pattern correctness were documented.</p>
+        </div>
+        <div class="timeline-dot">
+          <div class="dot-outer"><div class="dot-inner"></div></div>
+        </div>
+        <div></div>
+      </div>
+
+      <!-- Stage 6 -->
+      <div class="timeline-item reveal">
+        <div></div>
+        <div class="timeline-dot">
+          <div class="dot-outer"><div class="dot-inner"></div></div>
+        </div>
+        <div class="glass-card timeline-content">
+          <div class="timeline-stage">Stage 06</div>
+          <h3>Engineering Collaboration & Ecosystem Vision</h3>
+          <p>Partnership with the School of Engineering, Suranaree University of Technology, funded by the Youth Startup Fund (TED Fund, ฿100,000), launched the next development phase: miniaturization, standardized components, improved stability, and a vision toward scalable rehabilitation intelligence.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="glow-line"></div>
+
+<!-- ==========================================
+     SECTION 4: PILOT STUDY
+========================================== -->
+<section id="pilot" class="section-pad">
+  <div class="container">
+    <div class="reveal">
+      <div class="pilot-label">Early-Stage Proof-of-Concept Pilot Experience</div>
+      <div class="section-eyebrow">03 · Evidence Snapshot</div>
+      <h2 class="section-title">What the First<br>Data Showed</h2>
+    </div>
+
+    <div class="stats-grid">
+      <div class="glass-card stat-card reveal">
+        <span class="stat-number">20</span>
+        <span class="stat-label">Pilot<br>Participants</span>
+      </div>
+      <div class="glass-card stat-card reveal" style="transition-delay:0.1s">
+        <span class="stat-number">p=.004</span>
+        <span class="stat-label">Thoracic Expansion<br>Significance</span>
+      </div>
+      <div class="glass-card stat-card reveal" style="transition-delay:0.2s">
+        <span class="stat-number">50%</span>
+        <span class="stat-label">Breathing Pattern<br>Correction Rate</span>
+      </div>
+      <div class="glass-card stat-card reveal" style="transition-delay:0.3s">
+        <span class="stat-number">0</span>
+        <span class="stat-label">Adverse<br>Events</span>
+      </div>
+    </div>
+
+    <div class="glass-card chart-wrapper reveal">
+      <div class="chart-title">Chest Circumference Change (cm) — Pre vs Post · Paired t-test</div>
+      <div class="bar-chart" id="bar-chart">
+        <div class="bar-group">
+          <div class="bar-container">
+            <div class="bar intervention" style="height:0%" data-height="80%">
+              <span class="bar-val">+0.48 cm</span>
+            </div>
+            <div class="bar control" style="height:0%" data-height="25%">
+              <span class="bar-val">-0.27 cm</span>
+            </div>
+          </div>
+          <div class="bar-group-label">Lower Chest<br>Circumference</div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-container">
+            <div class="bar intervention" style="height:0%" data-height="90%">
+              <span class="bar-val">+50%</span>
+            </div>
+            <div class="bar control" style="height:0%" data-height="20%">
+              <span class="bar-val">Baseline</span>
+            </div>
+          </div>
+          <div class="bar-group-label">Correct Breathing<br>Pattern Rate</div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-container">
+            <div class="bar intervention" style="height:0%" data-height="60%">
+              <span class="bar-val">Stable</span>
+            </div>
+            <div class="bar control" style="height:0%" data-height="60%">
+              <span class="bar-val">Stable</span>
+            </div>
+          </div>
+          <div class="bar-group-label">Blood Pressure<br>Safety</div>
+        </div>
+      </div>
+      <div class="chart-legend">
+        <div class="legend-item">
+          <div class="legend-dot" style="background:var(--cyan)"></div>
+          Intervention Group (Breathe Belt)
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:rgba(100,150,200,0.5)"></div>
+          Control Group (Standard + Spirometry)
+        </div>
+      </div>
+    </div>
+
+    <div class="reveal" style="max-width:700px; margin:3rem auto 0; text-align:center;">
+      <p class="section-body" style="font-style:italic; color:var(--text-muted); font-size:0.9rem;">
+        This represents early-stage pilot data from a proof-of-concept implementation. 
+        Results are preliminary and exploratory in nature. Further investigation with 
+        larger sample sizes and controlled trial methodology is warranted.
+      </p>
+    </div>
+  </div>
+</section>
+
+<div class="glow-line"></div>
+
+<!-- ==========================================
+     SECTION 5: PHILOSOPHY
+========================================== -->
+<section id="philosophy" class="section-pad">
+  <div class="container">
+    <div class="reveal" style="text-align:center; max-width:700px; margin:0 auto 0;">
+      <div class="section-eyebrow">04 · Human-Centered Rehabilitation</div>
+      <h2 class="section-title">The Principles<br>Behind the Design</h2>
+    </div>
+
+    <div class="philosophy-grid">
+      <div class="glass-card philosophy-card reveal">
+        <span class="philosophy-glyph">◎</span>
+        <h3>Patient-Guided Recovery</h3>
+        <p>Rehabilitation that returns agency to the patient. When patients understand their own physiological feedback, they transform from passive recipients into active participants in their recovery.</p>
+      </div>
+      <div class="glass-card philosophy-card reveal" style="transition-delay:0.12s">
+        <span class="philosophy-glyph">⟳</span>
+        <h3>Feedback-Driven Learning</h3>
+        <p>Biofeedback creates the cognitive-motor loop that accelerates correct pattern acquisition. Knowing immediately whether a breath was deep enough fundamentally changes how quickly patients learn.</p>
+      </div>
+      <div class="glass-card philosophy-card reveal" style="transition-delay:0.24s">
+        <span class="philosophy-glyph">◈</span>
+        <h3>Rehabilitation Beyond Walls</h3>
+        <p>The future of rehabilitation does not end at hospital discharge. Wearable, connected systems extend the therapeutic relationship into daily life — making every breath a potential rehabilitation moment.</p>
+      </div>
+      <div class="glass-card philosophy-card reveal" style="transition-delay:0.36s">
+        <span class="philosophy-glyph">⊕</span>
+        <h3>Safety as Foundation</h3>
+        <p>Every design iteration began with a non-negotiable constraint: hemodynamic safety. No innovation is clinically valid if it introduces risk. This discipline shapes every subsequent development decision.</p>
+      </div>
+      <div class="glass-card philosophy-card reveal" style="transition-delay:0.48s">
+        <span class="philosophy-glyph">∿</span>
+        <h3>Progressive Resistance Principle</h3>
+        <p>Respiratory muscle strengthening follows the same progressive overload principles as musculoskeletal rehabilitation. Wearable systems can enable progressive, measurable respiratory conditioning at scale.</p>
+      </div>
+      <div class="glass-card philosophy-card reveal" style="transition-delay:0.6s">
+        <span class="philosophy-glyph">◐</span>
+        <h3>Tele-Rehabilitation Possibility</h3>
+        <p>Connected biofeedback opens pathways toward remotely monitored breathing rehabilitation — a paradigm shift for post-ICU recovery, pulmonary rehabilitation, and neuro-respiratory care continuity.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="glow-line"></div>
+
+<!-- ==========================================
+     SECTION 6: COLLABORATION
+========================================== -->
+<section id="collaboration" class="section-pad">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-eyebrow">05 · Interdisciplinary Genesis</div>
+      <h2 class="section-title">Where Clinical Insight<br>Meets Engineering</h2>
+      <p class="section-body" style="max-width:600px;">
+        The Breathe Belt was born at the intersection of clinical need and engineering 
+        capability — a collaboration that modeled how future rehabilitation technology 
+        must be developed: starting at the bedside, built by engineers, validated by science.
+      </p>
+    </div>
+
+    <div class="collab-network reveal" style="transition-delay:0.2s">
+      <svg class="collab-svg" viewBox="0 0 1000 400" id="collab-svg">
+        <defs>
+          <marker id="arrow" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L6,3 z" fill="rgba(0,212,255,0.3)"/>
+          </marker>
+        </defs>
+        <!-- Connection lines -->
+        <line x1="500" y1="200" x2="180" y2="130" stroke="rgba(0,212,255,0.15)" stroke-width="1" stroke-dasharray="4,4"/>
+        <line x1="500" y1="200" x2="820" y2="130" stroke="rgba(0,212,255,0.15)" stroke-width="1" stroke-dasharray="4,4"/>
+        <line x1="500" y1="200" x2="180" y2="280" stroke="rgba(0,212,255,0.15)" stroke-width="1" stroke-dasharray="4,4"/>
+        <line x1="500" y1="200" x2="820" y2="280" stroke="rgba(0,212,255,0.15)" stroke-width="1" stroke-dasharray="4,4"/>
+        <line x1="500" y1="200" x2="500" y2="50" stroke="rgba(0,212,255,0.2)" stroke-width="1.5"/>
+        <!-- Animated pulse on center line -->
+        <circle r="4" fill="var(--cyan)" opacity="0.6">
+          <animateMotion dur="3s" repeatCount="indefinite" path="M500,200 L500,50"/>
+        </circle>
+      </svg>
+
+      <div class="collab-node" style="top:50%; left:50%; transform:translate(-50%,-50%)">
+        <div class="node-circle" style="width:100px;height:100px;border-color:rgba(0,212,255,0.5);background:rgba(0,40,80,0.8);">🫁</div>
+        <div class="node-label" style="color:var(--cyan)">Breathe Belt<br>Prototype</div>
+      </div>
+
+      <div class="collab-node" style="top:5%; left:50%; transform:translateX(-50%)">
+        <div class="node-circle">💡</div>
+        <div class="node-label">Clinical<br>Insight</div>
+      </div>
+
+      <div class="collab-node" style="top:18%; left:10%">
+        <div class="node-circle">⚕️</div>
+        <div class="node-label">Rehabilitation<br>Medicine</div>
+      </div>
+
+      <div class="collab-node" style="top:18%; right:10%">
+        <div class="node-circle">🔧</div>
+        <div class="node-label">Engineering<br>School · SUT</div>
+      </div>
+
+      <div class="collab-node" style="bottom:12%; left:10%">
+        <div class="node-circle">📊</div>
+        <div class="node-label">Evidence<br>Science</div>
+      </div>
+
+      <div class="collab-node" style="bottom:12%; right:10%">
+        <div class="node-circle">🏛️</div>
+        <div class="node-label">TED Fund<br>Sponsorship</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="glow-line"></div>
+
+<!-- ==========================================
+     SECTION 7: ECOSYSTEM TRANSITION
+========================================== -->
+<section id="ecosystem" class="section-pad">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-eyebrow">06 · The Evolution</div>
+      <h2 class="section-title">From Device<br>to Ecosystem</h2>
+      <p class="section-body" style="max-width:600px; margin:0 auto 4rem;">
+        A single wearable breathing device was the seed. The tree it grew into 
+        is a vision of interconnected rehabilitation intelligence — spanning 
+        pulmonary, neurological, and robotic rehabilitation domains.
+      </p>
+    </div>
+
+    <div class="transform-arrow reveal">
+      <div class="transform-pill">Clinical Breathing Device</div>
+      <div class="transform-divider">
+        <div class="arrow-line"></div>
+        <span>→</span>
+        <div class="arrow-line" style="background:linear-gradient(90deg,var(--cyan),rgba(0,212,255,0.3))"></div>
+      </div>
+      <div class="transform-pill" style="border-color:var(--cyan);color:var(--cyan)">Rehabilitation Intelligence Ecosystem</div>
+    </div>
+
+    <div class="keyword-cloud reveal">
+      <div class="keyword">Neuro Rehabilitation</div>
+      <div class="keyword">Pulmonary Rehabilitation</div>
+      <div class="keyword">Biofeedback Systems</div>
+      <div class="keyword">Rehabilitation Robotics</div>
+      <div class="keyword">Digital Rehabilitation</div>
+      <div class="keyword">Wearable Systems</div>
+      <div class="keyword">AI-Assisted Rehab</div>
+      <div class="keyword">Patient Engagement</div>
+      <div class="keyword">Tele-Rehabilitation</div>
+      <div class="keyword">Exoskeleton Integration</div>
+      <div class="keyword">Clinical Decision Support</div>
+      <div class="keyword">Cardiopulmonary Rehab</div>
+      <div class="keyword">Remote Monitoring</div>
+      <div class="keyword">Breathing Analytics</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================================
+     SECTION 8: FINAL
+========================================== -->
+<section id="final">
+  <div class="breathing-orb"></div>
+
+  <div class="final-statement reveal">
+    "Every rehabilitation ecosystem<br>begins with a <em>real human problem.</em>"
+  </div>
+
+  <p class="section-body reveal" style="max-width:500px; text-align:center; margin-bottom:4rem; transition-delay:0.2s;">
+    The Breathe Belt was never just a device. It was the first articulation 
+    of a clinical philosophy — that technology should make the patient 
+    more capable, not more dependent.
+  </p>
+
+  <a href="https://rehabarchitect.github.io/SynaptAir-/" target="_blank" class="cta-btn reveal" style="transition-delay:0.4s">
+    Enter SynaptAir
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+      <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>
+    SynaptAir · Clinical Origins Archive · HACC 2022 Prototype Documentation ·
+    <a href="https://rehabarchitect.github.io/SynaptAir-/" target="_blank">rehabarchitect.github.io/SynaptAir-</a>
+    <br><br>
+    Early-stage proof-of-concept documentation. Not a clinical trial record. Not medical advice.
+  </p>
+</footer>
+
+<script>
+// ==========================================
+// CURSOR
+// ==========================================
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx - 4 + 'px';
+  cursor.style.top = my - 4 + 'px';
+});
+
+function animateRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px';
+  ring.style.top = ry + 'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+document.querySelectorAll('a, button, .glass-card, .keyword').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    ring.style.transform = 'translate(-50%,-50%) scale(1.5)';
+    ring.style.borderColor = 'rgba(0,212,255,0.8)';
+    cursor.style.transform = 'scale(2)';
+  });
+  el.addEventListener('mouseleave', () => {
+    ring.style.transform = 'translate(-50%,-50%) scale(1)';
+    ring.style.borderColor = 'rgba(0,212,255,0.5)';
+    cursor.style.transform = 'scale(1)';
+  });
+});
+
+// ==========================================
+// AMBIENT CANVAS — Floating particles
+// ==========================================
+const canvas = document.getElementById('ambient-canvas');
+const ctx = canvas.getContext('2d');
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+class Particle {
+  constructor() { this.reset(); }
+  reset() {
+    this.x = Math.random() * canvas.width;
+    this.y = Math.random() * canvas.height;
+    this.size = Math.random() * 1.5 + 0.3;
+    this.speedX = (Math.random() - 0.5) * 0.3;
+    this.speedY = (Math.random() - 0.5) * 0.3;
+    this.opacity = Math.random() * 0.4 + 0.05;
+    this.life = 0;
+    this.maxLife = Math.random() * 300 + 200;
+  }
+  update() {
+    this.x += this.speedX;
+    this.y += this.speedY;
+    this.life++;
+    if (this.life > this.maxLife || this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) {
+      this.reset();
+    }
+  }
+  draw() {
+    const progress = this.life / this.maxLife;
+    const fade = progress < 0.1 ? progress * 10 : progress > 0.9 ? (1 - progress) * 10 : 1;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(0,212,255,${this.opacity * fade})`;
+    ctx.fill();
+  }
+}
+
+const particles = Array.from({length: 80}, () => new Particle());
+
+function animateCanvas() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => { p.update(); p.draw(); });
+
+  // Draw subtle connections between nearby particles
+  particles.forEach((p1, i) => {
+    particles.slice(i + 1, i + 4).forEach(p2 => {
+      const dist = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+      if (dist < 120) {
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.strokeStyle = `rgba(0,212,255,${(1 - dist/120) * 0.05})`;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+    });
+  });
+
+  requestAnimationFrame(animateCanvas);
+}
+animateCanvas();
+
+// ==========================================
+// BREATHING WAVEFORM
+// ==========================================
+function drawWave() {
+  const path1 = document.getElementById('wave-path');
+  const path2 = document.getElementById('wave-path-2');
+  if (!path1) return;
+
+  const t = Date.now() / 1000;
+  let d1 = 'M 0 60';
+  let d2 = 'M 0 60';
+
+  for (let x = 0; x <= 1200; x += 5) {
+    const phase = (x / 1200) * Math.PI * 6 + t * 0.8;
+    const y1 = 60 + Math.sin(phase) * 30 + Math.sin(phase * 0.3) * 15;
+    const y2 = 60 + Math.sin(phase + 1) * 20 + Math.sin(phase * 0.5) * 10;
+    d1 += ` L ${x} ${y1}`;
+    d2 += ` L ${x} ${y2}`;
+  }
+  path1.setAttribute('d', d1);
+  path2.setAttribute('d', d2);
+  requestAnimationFrame(drawWave);
+}
+drawWave();
+
+// ==========================================
+// SCROLL REVEAL
+// ==========================================
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+reveals.forEach(el => observer.observe(el));
+
+// ==========================================
+// BAR CHART ANIMATION
+// ==========================================
+const barObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      document.querySelectorAll('.bar').forEach(bar => {
+        const targetHeight = bar.dataset.height;
+        setTimeout(() => {
+          bar.style.height = targetHeight;
+          bar.style.transition = 'height 1.2s cubic-bezier(0.25,0.46,0.45,0.94)';
+        }, 300);
+      });
+    }
+  });
+}, { threshold: 0.3 });
+
+const barChart = document.getElementById('bar-chart');
+if (barChart) barObserver.observe(barChart);
+
+// ==========================================
+// SMOOTH PARALLAX ON HERO RINGS
+// ==========================================
+window.addEventListener('scroll', () => {
+  const scrollY = window.scrollY;
+  const rings = document.querySelectorAll('.breath-ring');
+  rings.forEach((ring, i) => {
+    ring.style.transform = `scale(${1 + scrollY * 0.0003 * (i + 1)}) translateY(${scrollY * 0.08 * (i * 0.3)}px)`;
+  });
+});
+</script>
+</body>
+</html>
